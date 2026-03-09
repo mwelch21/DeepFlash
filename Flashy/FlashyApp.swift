@@ -11,7 +11,7 @@ import SwiftUI
 struct FlashyApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            DeckListView()
         }
     }
 }
