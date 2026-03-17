@@ -7,6 +7,21 @@
 
 import SwiftUI
 
+/// Represents a single study item (either a card or a drill layer)
+enum StudyItem: Identifiable {
+    case card(AnyFlashcard)
+    case drillLayer(parent: LayeredDrillCard, layer: DrillLayer, index: Int, total: Int)
+
+    var id: UUID {
+        switch self {
+        case .card(let card):
+            return card.id
+        case .drillLayer(_, let layer, _, _):
+            return layer.id
+        }
+    }
+}
+
 /// Manages a study session through all cards in a deck
 struct StudySessionView: View {
     let deck: Deck
@@ -14,22 +29,48 @@ struct StudySessionView: View {
     @State private var sessionComplete: Bool = false
     @Environment(\.dismiss) private var dismiss
 
-    var currentCard: AnyFlashcard? {
-        guard currentIndex < deck.cards.count else { return nil }
-        return deck.cards[currentIndex]
+    /// Flattens the deck cards, expanding LayeredDrillCards into root + individual drill layers
+    var studyItems: [StudyItem] {
+        var items: [StudyItem] = []
+        for card in deck.cards {
+            items.append(.card(card))
+            // Add drill layers (including nested sublayers) as separate items after their parent
+            if let drill = card.layeredDrill {
+                let flatLayers = flattenLayers(drill.layers)
+                for (index, layer) in flatLayers.enumerated() {
+                    items.append(.drillLayer(
+                        parent: drill,
+                        layer: layer,
+                        index: index + 1,
+                        total: flatLayers.count
+                    ))
+                }
+            }
+        }
+        return items
+    }
+
+    /// Recursively flattens nested drill layers into a single array (depth-first)
+    private func flattenLayers(_ layers: [DrillLayer]) -> [DrillLayer] {
+        var result: [DrillLayer] = []
+        for layer in layers {
+            result.append(layer)
+            result.append(contentsOf: flattenLayers(layer.subLayers))
+        }
+        return result
+    }
+
+    var currentItem: StudyItem? {
+        guard currentIndex < studyItems.count else { return nil }
+        return studyItems[currentIndex]
     }
 
     var body: some View {
         Group {
             if sessionComplete {
                 sessionCompleteView
-            } else if let card = currentCard {
-                CardDetailView(
-                    card: card,
-                    cardNumber: currentIndex + 1,
-                    totalCards: deck.cards.count,
-                    onComplete: advanceToNextCard
-                )
+            } else if let item = currentItem {
+                studyItemView(item)
             } else {
                 // Empty deck
                 ContentUnavailableView(
@@ -40,6 +81,33 @@ struct StudySessionView: View {
             }
         }
         .navigationBarBackButtonHidden(sessionComplete)
+    }
+
+    @ViewBuilder
+    private func studyItemView(_ item: StudyItem) -> some View {
+        switch item {
+        case .card(let card):
+            CardDetailView(
+                card: card,
+                cardNumber: currentIndex + 1,
+                totalCards: studyItems.count,
+                onComplete: advanceToNext
+            )
+            .id(card.id)
+
+        case .drillLayer(let parent, let layer, let drillIndex, let drillTotal):
+            CardDetailView(
+                drillLayer: layer,
+                parentQuestion: parent.rootQuestion,
+                parentAnswer: parent.rootAnswer,
+                drillIndex: drillIndex,
+                drillTotal: drillTotal,
+                cardNumber: currentIndex + 1,
+                totalCards: studyItems.count,
+                onComplete: advanceToNext
+            )
+            .id(layer.id)
+        }
     }
 
     private var sessionCompleteView: some View {
@@ -53,7 +121,7 @@ struct StudySessionView: View {
             Text("Session Complete!")
                 .font(.largeTitle.bold())
 
-            Text("You studied \(deck.cards.count) cards in \(deck.name)")
+            Text("You studied \(studyItems.count) items in \(deck.name)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -95,9 +163,9 @@ struct StudySessionView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func advanceToNextCard() {
+    private func advanceToNext() {
         withAnimation(.spring(response: 0.3)) {
-            if currentIndex < deck.cards.count - 1 {
+            if currentIndex < studyItems.count - 1 {
                 currentIndex += 1
             } else {
                 sessionComplete = true
