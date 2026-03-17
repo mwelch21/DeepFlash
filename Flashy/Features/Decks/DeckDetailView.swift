@@ -11,8 +11,8 @@ struct DeckDetailView: View {
     @StateObject private var viewModel: DeckDetailViewModel
     @Binding var navigationPath: NavigationPath
 
-    init(viewModel: DeckDetailViewModel, navigationPath: Binding<NavigationPath>) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    init(deck: Deck, navigationPath: Binding<NavigationPath>) {
+        _viewModel = StateObject(wrappedValue: DeckDetailViewModel(deck: deck))
         _navigationPath = navigationPath
     }
 
@@ -39,7 +39,9 @@ struct DeckDetailView: View {
                     )
                 } else {
                     ForEach(viewModel.deck.cards) { card in
-                        CardRowView(card: card)
+                        NavigationLink(value: AppDestination.cardDetail(card)) {
+                            CardRowView(card: card)
+                        }
                     }
                     .onDelete { indexSet in
                         Task {
@@ -55,8 +57,18 @@ struct DeckDetailView: View {
         .navigationTitle(viewModel.deck.name)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                NavigationLink(value: AppDestination.addCard(deckID: viewModel.deck.id)) {
-                    Image(systemName: "plus")
+                HStack(spacing: 16) {
+                    // Study button
+                    if !viewModel.deck.cards.isEmpty {
+                        NavigationLink(value: AppDestination.studySession(viewModel.deck)) {
+                            Image(systemName: "play.fill")
+                        }
+                    }
+
+                    // Add card button
+                    NavigationLink(value: AppDestination.addCard(deckID: viewModel.deck.id)) {
+                        Image(systemName: "plus")
+                    }
                 }
             }
         }
@@ -89,7 +101,7 @@ struct StatView: View {
 #Preview {
     NavigationStack {
         DeckDetailView(
-            viewModel: DeckDetailViewModel(deck: Deck.mock()),
+            deck: Deck.mock(),
             navigationPath: .constant(NavigationPath())
         )
     }

@@ -11,4 +11,6 @@ import Foundation
 enum AppDestination: Hashable {
     case deckDetail(Deck)
     case addCard(deckID: UUID)
+    case cardDetail(AnyFlashcard)
+    case studySession(Deck)
 }

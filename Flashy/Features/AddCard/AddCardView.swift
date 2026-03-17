@@ -11,8 +11,8 @@ struct AddCardView: View {
     @StateObject private var viewModel: AddCardViewModel
     @Environment(\.dismiss) private var dismiss
 
-    init(viewModel: AddCardViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    init(deckID: UUID) {
+        _viewModel = StateObject(wrappedValue: AddCardViewModel(deckID: deckID))
     }
 
     var body: some View {
@@ -91,6 +91,6 @@ struct AddCardView: View {
 
 #Preview {
     NavigationStack {
-        AddCardView(viewModel: AddCardViewModel(deckID: UUID()))
+        AddCardView(deckID: UUID())
     }
 }

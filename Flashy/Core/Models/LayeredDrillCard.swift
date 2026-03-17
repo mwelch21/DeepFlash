@@ -11,7 +11,7 @@ import Foundation
 /// Each layer is a sub-question that digs deeper into the topic
 struct LayeredDrillCard: FlashcardModel, Hashable {
     let id: UUID
-    let cardType: FlashcardType = .layeredDrill
+    var cardType: FlashcardType { .layeredDrill }
     var metadata: CardMetadata
     var rootQuestion: String
     var rootAnswer: String

@@ -10,7 +10,7 @@ import Foundation
 /// Simple question and answer flashcard - no drill-down
 struct BasicQACard: FlashcardModel, Hashable {
     let id: UUID
-    let cardType: FlashcardType = .basicQA
+    var cardType: FlashcardType { .basicQA }
     var metadata: CardMetadata
     var question: String
     var answer: String

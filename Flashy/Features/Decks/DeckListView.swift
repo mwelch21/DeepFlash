@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct DeckListView: View {
-    @State private var viewModel = DeckListViewModel()
+    @StateObject private var viewModel = DeckListViewModel()
     @State private var navigationPath = NavigationPath()
 
     var body: some View {
@@ -37,11 +37,15 @@ struct DeckListView: View {
                 switch destination {
                 case .deckDetail(let deck):
                     DeckDetailView(
-                        viewModel: DeckDetailViewModel(deck: deck),
+                        deck: deck,
                         navigationPath: $navigationPath
                     )
                 case .addCard(let deckID):
-                    AddCardView(viewModel: AddCardViewModel(deckID: deckID))
+                    AddCardView(deckID: deckID)
+                case .cardDetail(let card):
+                    CardDetailView(card: card)
+                case .studySession(let deck):
+                    StudySessionView(deck: deck)
                 }
             }
             .task {
