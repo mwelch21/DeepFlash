@@ -35,3 +35,23 @@ enum AnswerType: String, Codable, CaseIterable, Hashable {
         }
     }
 }
+
+/// Supported programming languages for code answers
+enum CodeLanguage: String, Codable, CaseIterable, Hashable {
+    case python
+    case swift
+
+    var displayName: String {
+        switch self {
+        case .python: return "Python"
+        case .swift: return "Swift"
+        }
+    }
+
+    var iconName: String {
+        switch self {
+        case .python: return "chevron.left.forwardslash.chevron.right"
+        case .swift: return "swift"
+        }
+    }
+}

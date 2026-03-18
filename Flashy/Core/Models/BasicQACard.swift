@@ -14,16 +14,19 @@ struct BasicQACard: FlashcardModel, Hashable {
     var metadata: CardMetadata
     var question: String
     var answer: String
+    var answerType: AnswerType
 
     init(
         id: UUID = UUID(),
         question: String,
         answer: String,
+        answerType: AnswerType = .text,
         metadata: CardMetadata = .new()
     ) {
         self.id = id
         self.question = question
         self.answer = answer
+        self.answerType = answerType
         self.metadata = metadata
     }
 }

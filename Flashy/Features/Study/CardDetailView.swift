@@ -28,6 +28,7 @@ struct CardDetailView: View {
     @State private var studyMode: StudyMode = .initial
     @State private var userGuess: String = ""
     @State private var selectedRating: StudyRating? = nil
+    @State private var selectedLanguage: CodeLanguage = .python
 
     // For standalone usage (previews, single card view)
     init(card: AnyFlashcard, cardNumber: Int = 1, totalCards: Int = 1, onComplete: @escaping () -> Void = {}) {
@@ -48,6 +49,7 @@ struct CardDetailView: View {
             id: drillLayer.id,
             question: drillLayer.question,
             answer: drillLayer.answer,
+            answerType: drillLayer.answerType,
             metadata: .new()
         ))
         self.cardNumber = cardNumber
@@ -191,12 +193,20 @@ struct CardDetailView: View {
 
     private var tryInputSection: some View {
         VStack(spacing: 12) {
-            TextField("Type your answer...", text: $userGuess, axis: .vertical)
-                .textFieldStyle(.plain)
-                .padding()
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .lineLimit(3...6)
+            // Input area - switch based on answer type
+            switch card.answerType {
+            case .text:
+                TextField("Type your answer...", text: $userGuess, axis: .vertical)
+                    .textFieldStyle(.plain)
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .lineLimit(3...6)
+
+            case .code:
+                CodeEditorView(code: $userGuess, language: $selectedLanguage)
+                    .frame(minHeight: 150)
+            }
 
             HStack(spacing: 12) {
                 Button {
@@ -252,9 +262,19 @@ struct CardDetailView: View {
                 .font(.subheadline.bold())
                 .foregroundStyle(.orange)
 
-            Text(userGuess)
-                .font(.body)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if card.answerType == .code {
+                Text(userGuess)
+                    .font(.system(.body, design: .monospaced))
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(white: 0.12))
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else {
+                Text(userGuess)
+                    .font(.body)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .padding()
         .background(Color.orange.opacity(0.1))
@@ -262,12 +282,37 @@ struct CardDetailView: View {
     }
 
     private var answerCard: some View {
-        cardSection(
-            title: "Answer",
-            content: currentAnswer,
-            icon: "checkmark.circle.fill",
-            color: .green
-        )
+        Group {
+            if card.answerType == .code {
+                codeAnswerSection
+            } else {
+                cardSection(
+                    title: "Answer",
+                    content: currentAnswer,
+                    icon: "checkmark.circle.fill",
+                    color: .green
+                )
+            }
+        }
+    }
+
+    private var codeAnswerSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Answer", systemImage: "checkmark.circle.fill")
+                .font(.subheadline.bold())
+                .foregroundStyle(.green)
+
+            Text(currentAnswer)
+                .font(.system(.body, design: .monospaced))
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(white: 0.12))
+                .foregroundStyle(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .padding()
+        .background(Color.green.opacity(0.1))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var currentAnswer: String {

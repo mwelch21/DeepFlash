@@ -32,6 +32,13 @@ struct AnyFlashcard: Identifiable, Codable, Hashable {
         }
     }
 
+    var answerType: AnswerType {
+        switch cardType {
+        case .basicQA: return _basicQA?.answerType ?? .text
+        case .layeredDrill: return _layeredDrill?.answerType ?? .text
+        }
+    }
+
     init(_ card: BasicQACard) {
         self.id = card.id
         self.cardType = .basicQA

@@ -15,18 +15,21 @@ struct LayeredDrillCard: FlashcardModel, Hashable {
     var metadata: CardMetadata
     var rootQuestion: String
     var rootAnswer: String
+    var answerType: AnswerType
     var layers: [DrillLayer]
 
     init(
         id: UUID = UUID(),
         rootQuestion: String,
         rootAnswer: String,
+        answerType: AnswerType = .text,
         layers: [DrillLayer] = [],
         metadata: CardMetadata = .new()
     ) {
         self.id = id
         self.rootQuestion = rootQuestion
         self.rootAnswer = rootAnswer
+        self.answerType = answerType
         self.layers = layers
         self.metadata = metadata
     }
@@ -47,17 +50,20 @@ struct DrillLayer: Codable, Hashable, Identifiable {
     let id: UUID
     var question: String
     var answer: String
+    var answerType: AnswerType
     var subLayers: [DrillLayer]
 
     init(
         id: UUID = UUID(),
         question: String,
         answer: String,
+        answerType: AnswerType = .text,
         subLayers: [DrillLayer] = []
     ) {
         self.id = id
         self.question = question
         self.answer = answer
+        self.answerType = answerType
         self.subLayers = subLayers
     }
 }

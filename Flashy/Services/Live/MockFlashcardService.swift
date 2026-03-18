@@ -58,7 +58,8 @@ final class MockFlashcardService: FlashcardServiceProtocol {
         [
             createSpanishVocabularyDeck(),
             createBiologyDeck(),
-            createMathDeck()
+            createMathDeck(),
+            createProgrammingDeck()
         ]
     }
 
@@ -245,6 +246,80 @@ final class MockFlashcardService: FlashcardServiceProtocol {
             description: "Formulas and concepts from algebra to calculus",
             iconName: "function",
             color: .blue,
+            cards: cards
+        )
+    }
+
+    /// Programming - code-type answer cards
+    private static func createProgrammingDeck() -> Deck {
+        let cards: [AnyFlashcard] = [
+            AnyFlashcard(BasicQACard(
+                question: "Write a Python function that returns the factorial of a number",
+                answer: """
+                def factorial(n):
+                    if n <= 1:
+                        return 1
+                    return n * factorial(n - 1)
+                """,
+                answerType: .code,
+                metadata: CardMetadata(tags: ["python", "recursion"], createdAt: Date(), difficulty: .medium)
+            )),
+            AnyFlashcard(BasicQACard(
+                question: "Write a Swift function to check if a string is a palindrome",
+                answer: """
+                func isPalindrome(_ str: String) -> Bool {
+                    let cleaned = str.lowercased().filter { $0.isLetter }
+                    return cleaned == String(cleaned.reversed())
+                }
+                """,
+                answerType: .code,
+                metadata: CardMetadata(tags: ["swift", "strings"], createdAt: Date(), difficulty: .medium)
+            )),
+            AnyFlashcard(BasicQACard(
+                question: "Write Python code to reverse a list in place",
+                answer: """
+                def reverse_list(lst):
+                    left, right = 0, len(lst) - 1
+                    while left < right:
+                        lst[left], lst[right] = lst[right], lst[left]
+                        left += 1
+                        right -= 1
+                """,
+                answerType: .code,
+                metadata: CardMetadata(tags: ["python", "arrays"], createdAt: Date(), difficulty: .easy)
+            )),
+            AnyFlashcard(LayeredDrillCard(
+                rootQuestion: "How do you declare a variable in Swift?",
+                rootAnswer: """
+                var mutableVar = "can change"
+                let immutableVar = "cannot change"
+                """,
+                answerType: .code,
+                layers: [
+                    DrillLayer(
+                        question: "How do you declare an optional String in Swift?",
+                        answer: "var optionalString: String? = nil",
+                        answerType: .code
+                    ),
+                    DrillLayer(
+                        question: "How do you safely unwrap an optional?",
+                        answer: """
+                        if let value = optionalString {
+                            print(value)
+                        }
+                        """,
+                        answerType: .code
+                    )
+                ],
+                metadata: CardMetadata(tags: ["swift", "basics"], createdAt: Date(), difficulty: .easy)
+            ))
+        ]
+
+        return Deck(
+            name: "Programming",
+            description: "Python and Swift coding challenges",
+            iconName: "chevron.left.forwardslash.chevron.right",
+            color: .purple,
             cards: cards
         )
     }
