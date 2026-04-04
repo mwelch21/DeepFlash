@@ -1,7 +1,7 @@
-# Flashy – Agent Instructions
+# DeepFlash – Agent Instructions
 
 ## Project Overview
-**Flashy** is a custom iOS flashcard app built with Swift. The architecture is designed to be extensible: flashcard models are pluggable, allowing new card types (media, drill-down layers, etc.) to be registered via a central configuration map without touching core rendering or navigation logic.
+**DeepFlash** is a custom iOS flashcard app built with Swift. The architecture is designed to be extensible: flashcard models are pluggable, allowing new card types (media, drill-down layers, etc.) to be registered via a central configuration map without touching core rendering or navigation logic.
 
 ---
 
@@ -216,9 +216,9 @@ final class DeckListViewModelTests: XCTestCase {
 
 ## Folder Structure
 ```
-Flashy/
+DeepFlash/
 ├── App/
-│   └── FlashyApp.swift
+│   └── DeepFlashApp.swift
 ├── Core/
 │   ├── Models/
 │   │   ├── FlashcardModel.swift        # core protocol
@@ -250,7 +250,7 @@ Flashy/
 │   └── Settings/
 └── Resources/
 
-FlashyTests/
+DeepFlashTests/
 ├── Mocks/
 │   ├── MockFlashcardService.swift
 │   └── MockStudySessionService.swift
@@ -282,7 +282,7 @@ FlashyTests/
 1. Define the model in `Core/Models/`
 2. Add `FlashcardType` case + register renderer in `FlashcardTypeRegistry`
 3. Define service protocol in `Services/Protocols/`
-4. Implement mock in `FlashyTests/Mocks/`
+4. Implement mock in `DeepFlashTests/Mocks/`
 5. Write ViewModel tests first (TDD preferred)
 6. Implement ViewModel with injected service
 7. Build View — zero logic, binds to ViewModel only
